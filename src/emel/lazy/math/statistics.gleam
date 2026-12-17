@@ -10,11 +10,12 @@ fn log_base(x: Float, b: Float) -> Float {
 }
 
 pub fn entropy(probability_values: ZList(Float)) -> Float {
+  let realized_probability_values = zlist.realize(probability_values)
   let b =
-    probability_values
+    realized_probability_values
     |> zlist.count
     |> int.to_float
-  probability_values
+  realized_probability_values
   |> zlist.map(fn(p) { float.negate(p) *. log_base(p, b) })
   |> zlist.sum
 }

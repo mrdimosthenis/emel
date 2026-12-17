@@ -16,6 +16,12 @@ pub fn to_zlist_of_zlists(ls: List(List(a))) -> ZList(ZList(a)) {
   |> zlist.map(zlist.of_list)
 }
 
+pub fn realize_lists(zls: ZList(ZList(a))) -> ZList(ZList(a)) {
+  zls
+  |> zlist.map(zlist.realize)
+  |> zlist.realize
+}
+
 pub fn uniq(zl: ZList(a)) -> ZList(a) {
   zl
   |> zlist.reduce(set.new(), fn(x, acc) { set.insert(acc, x) })

@@ -32,9 +32,14 @@ pub fn classifier(
   discrete_attributes: ZList(String),
   class: String,
 ) -> fn(Dict(String, String)) -> String {
-  let class_values = zlist.map(dataset, ut_res.unsafe_get(_, class))
-  let uniq_class_values: ZList(String) = ut_zlist.uniq(class_values)
-  let #(class_freqs, dataset_size) = ut_zlist.freqs_with_size(class_values)
+  let realized_dataset = zlist.realize(dataset)
+  let realized_discrete_attributes = zlist.realize(discrete_attributes)
+  let realized_class_values =
+    zlist.map(realized_dataset, ut_res.unsafe_get(_, class))
+    |> zlist.realize
+  let uniq_class_values: ZList(String) = ut_zlist.uniq(realized_class_values)
+  let #(class_freqs, dataset_size) =
+    ut_zlist.freqs_with_size(realized_class_values)
   let class_probabilities: Dict(String, Float) =
     class_freqs
     |> zlist.map(fn(t) {
@@ -48,7 +53,7 @@ pub fn classifier(
     uniq_class_values
     |> ut_zlist.max_by(fn(value_a) {
       let prior_probability =
-        discrete_attributes
+        realized_discrete_attributes
         |> zlist.to_list
         |> dict.take(item, _)
         |> dict.to_list
@@ -57,7 +62,7 @@ pub fn classifier(
           let #(attribute_b, value_b) = t
           acc
           *. probability_b_given_a(
-            dataset,
+            realized_dataset,
             attribute_b,
             value_b,
             class,

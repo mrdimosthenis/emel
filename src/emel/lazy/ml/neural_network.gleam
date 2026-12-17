@@ -51,7 +51,7 @@ fn initial_network(
   |> network_serialized.realized
 }
 
-pub fn iterate(
+fn iterate_loop(
   net: Network,
   learning_rate: Float,
   inputs: ZList(ZList(Float)),
@@ -76,7 +76,7 @@ pub fn iterate(
       case mean_abs_err <. error_threshold {
         True -> next_net
         False ->
-          iterate(
+          iterate_loop(
             next_net,
             learning_rate,
             inputs,
@@ -89,6 +89,26 @@ pub fn iterate(
   }
 }
 
+pub fn iterate(
+  net: Network,
+  learning_rate: Float,
+  inputs: ZList(ZList(Float)),
+  expected_outputs: ZList(ZList(Float)),
+  error_threshold: Float,
+  countdown: Int,
+) -> Network {
+  let realized_inputs = ut_zlist.realize_lists(inputs)
+  let realized_expected_outputs = ut_zlist.realize_lists(expected_outputs)
+  iterate_loop(
+    net,
+    learning_rate,
+    realized_inputs,
+    realized_expected_outputs,
+    error_threshold,
+    countdown,
+  )
+}
+
 pub fn classifier(
   dataset: ZList(#(ZList(Float), String)),
   hidden_layers: ZList(Int),
@@ -98,13 +118,14 @@ pub fn classifier(
   seed: Int,
 ) -> fn(ZList(Float)) -> String {
   let #(inputs, class_vals) = zlist.unzip(dataset)
+  let realized_class_vals = zlist.realize(class_vals)
   let cdc: Codec =
-    class_vals
+    realized_class_vals
     |> zlist.map(fn(c) { dict.from_list([#("class", c)]) })
     |> zlist.to_yielder
     |> codec.new([#("class", True)], _)
   let expected_outputs =
-    class_vals
+    realized_class_vals
     |> zlist.map(fn(c) {
       [#("class", c)]
       |> dict.from_list

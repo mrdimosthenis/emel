@@ -1,6 +1,7 @@
 import emel/lazy/math/algebra
 import emel/lazy/math/geometry
 import emel/utils/result as ut_res
+import emel/utils/zlist as ut_zlist
 import gleam_zlists.{type ZList} as zlist
 
 pub fn equation_terms(points: ZList(ZList(Float))) -> ZList(ZList(Float)) {
@@ -8,6 +9,7 @@ pub fn equation_terms(points: ZList(ZList(Float))) -> ZList(ZList(Float)) {
     points
     |> zlist.map(zlist.cons(_, 1.0))
     |> algebra.transpose
+    |> ut_zlist.realize_lists
   let m1 =
     m2
     |> zlist.reverse
@@ -50,6 +52,7 @@ pub fn predictor(
     })
     |> regression_coefficients
     |> ut_res.unsafe_res
+    |> zlist.realize
   fn(xs) {
     xs
     |> zlist.cons(1.0)

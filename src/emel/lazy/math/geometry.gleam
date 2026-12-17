@@ -25,17 +25,19 @@ pub fn euclidean_distance(x: ZList(Float), y: ZList(Float)) -> Float {
 }
 
 pub fn magnitude(vector: ZList(Float)) -> Float {
-  vector
+  let realized_vector = zlist.realize(vector)
+  realized_vector
   |> zlist.map(fn(_) { 0.0 })
-  |> euclidean_distance(vector)
+  |> euclidean_distance(realized_vector)
 }
 
 pub fn nearest_neighbor(
   point: ZList(Float),
   neighbors: ZList(ZList(Float)),
 ) -> ZList(Float) {
+  let realized_point = zlist.realize(point)
   neighbors
-  |> ut_zlist.min_by(fn(p) { euclidean_distance(p, point) })
+  |> ut_zlist.min_by(fn(p) { euclidean_distance(p, realized_point) })
   |> ut_res.unsafe_res
 }
 

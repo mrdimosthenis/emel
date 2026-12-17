@@ -11,12 +11,13 @@ pub fn k_nearest_neighbors(
   item: ZList(Float),
   k: Int,
 ) -> ZList(#(ZList(Float), a)) {
+  let realized_item = zlist.realize(item)
   dataset
   |> zlist.reduce(mszl.new(k), fn(el, acc) {
     let weight =
       el
       |> pair.first
-      |> geometry.euclidean_distance(item)
+      |> geometry.euclidean_distance(realized_item)
     mszl.updated(acc, #(el, weight))
   })
   |> mszl.extract
@@ -26,8 +27,9 @@ pub fn classifier(
   dataset: ZList(#(ZList(Float), String)),
   k: Int,
 ) -> fn(ZList(Float)) -> String {
+  let realized_dataset = zlist.realize(dataset)
   fn(xs) {
-    dataset
+    realized_dataset
     |> k_nearest_neighbors(xs, k)
     |> zlist.map(pair.second)
     |> ut_zlist.freqs_with_size
@@ -43,8 +45,9 @@ pub fn predictor(
   dataset: ZList(#(ZList(Float), Float)),
   k: Int,
 ) -> fn(ZList(Float)) -> Float {
+  let realized_dataset = zlist.realize(dataset)
   fn(xs) {
-    dataset
+    realized_dataset
     |> k_nearest_neighbors(xs, k)
     |> zlist.map(pair.second)
     |> ut_zlist.avg

@@ -76,28 +76,36 @@ fn unfold_rule(
   class_attr: String,
   sub_dataset: ZList(Dict(String, String)),
 ) -> ZList(Dict(String, String)) {
+  let realized_non_selected_attrs = zlist.realize(non_selected_attrs)
+  let realized_sub_dataset = zlist.realize(sub_dataset)
   let grouped_by_class =
-    ut_zlist.group_by(sub_dataset, ut_res.unsafe_get(_, class_attr))
+    ut_zlist.group_by(realized_sub_dataset, ut_res.unsafe_get(_, class_attr))
   case zlist.count(grouped_by_class) {
-    1 -> same_class(rule, class_attr, sub_dataset)
+    1 -> same_class(rule, class_attr, realized_sub_dataset)
     _ ->
-      case zlist.is_empty(non_selected_attrs) {
+      case zlist.is_empty(realized_non_selected_attrs) {
         True -> exhausted_attributes(rule, class_attr, grouped_by_class)
         False -> {
           let #(entropy, dataset_size) =
-            entropy_with_size(sub_dataset, class_attr)
+            entropy_with_size(realized_sub_dataset, class_attr)
           let next_selected_attr =
-            non_selected_attrs
+            realized_non_selected_attrs
             |> ut_zlist.max_by(fn(feature) {
               entropy
-              -. feature_entropy(sub_dataset, class_attr, feature, dataset_size)
+              -. feature_entropy(
+                realized_sub_dataset,
+                class_attr,
+                feature,
+                dataset_size,
+              )
             })
             |> ut_res.unsafe_res
           let next_non_selected_attrs =
-            zlist.filter(non_selected_attrs, fn(attr) {
+            zlist.filter(realized_non_selected_attrs, fn(attr) {
               attr != next_selected_attr
             })
-          sub_dataset
+            |> zlist.realize
+          realized_sub_dataset
           |> ut_zlist.group_by(ut_res.unsafe_get(_, next_selected_attr))
           |> zlist.flat_map(fn(t) {
             let #(feature_val, sub_group) = t
@@ -127,12 +135,14 @@ pub fn classifier(
   discrete_attributes: ZList(String),
   class: String,
 ) -> fn(Dict(String, String)) -> String {
+  let realized_discrete_attributes = zlist.realize(discrete_attributes)
   let all_rules: ZList(Dict(String, String)) =
-    decision_tree(dataset, discrete_attributes, class)
+    decision_tree(dataset, realized_discrete_attributes, class)
+    |> zlist.realize
   fn(item) {
     all_rules
     |> zlist.find(fn(rule) {
-      zlist.all(discrete_attributes, fn(feature) {
+      zlist.all(realized_discrete_attributes, fn(feature) {
         case dict.get(rule, feature) {
           Error(Nil) -> True
           Ok(v) -> v == ut_res.unsafe_get(item, feature)

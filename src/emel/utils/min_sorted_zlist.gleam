@@ -12,19 +12,21 @@ pub fn updated(
   mszl: ZList(Option(#(a, Float))),
   el_with_weight: #(a, Float),
 ) -> ZList(Option(#(a, Float))) {
+  let realized_mszl = zlist.realize(mszl)
   let #(_, weight) = el_with_weight
   let #(lt_ls, gt_zls) =
-    zlist.split_while(mszl, fn(x) {
+    zlist.split_while(realized_mszl, fn(x) {
       case x {
         Some(#(_, w)) if weight >. w -> True
         _ -> False
       }
     })
+  let realized_gt_zls = zlist.realize(gt_zls)
   let lt_zls = zlist.of_list(lt_ls)
-  case zlist.is_empty(gt_zls) {
-    True -> mszl
+  case zlist.is_empty(realized_gt_zls) {
+    True -> realized_mszl
     False ->
-      gt_zls
+      realized_gt_zls
       |> zlist.reverse
       |> zlist.tail
       |> ut_res.unsafe_res

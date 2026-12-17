@@ -1,5 +1,6 @@
 import emel/lazy/ml/neural_network as nn
 import emel/utils/result as ut_res
+import emel/utils/zlist as ut_zlist
 import gleam_synapses/model/net_elems/network/network.{type Network}
 import gleam_synapses/model/net_elems/network/network_serialized
 import gleam_zlists.{type ZList} as zlist
@@ -25,6 +26,7 @@ pub fn classifier(
   seed: Int,
 ) -> fn(ZList(Float)) -> Bool {
   let #(inputs, class_vals) = zlist.unzip(dataset)
+  let realized_inputs = ut_zlist.realize_lists(inputs)
   let expected_outputs =
     class_vals
     |> zlist.map(fn(c) {
@@ -35,10 +37,10 @@ pub fn classifier(
     })
     |> zlist.map(zlist.of_list)
   let net: Network =
-    initial_network(inputs, seed)
+    initial_network(realized_inputs, seed)
     |> nn.iterate(
       learning_rate,
-      inputs,
+      realized_inputs,
       expected_outputs,
       error_threshold,
       max_iterations,
