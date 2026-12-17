@@ -14,10 +14,10 @@ user = "mrdimosthenis"
 repo = "emel"
 
 [dependencies]
-gleam_stdlib = "~> 0.40.0"
-minigen = "~> 0.1.1"
-gleam_zlists = "~> 1.0.0"
-gleam_synapses = "~> 1.0.1"
+gleam_stdlib = ">= 1.0.0 and < 2.0.0"
+minigen = ">= 0.2.0 and < 1.0.0"
+gleam_zlists = ">= 2.1.0 and < 3.0.0"
+gleam_synapses = ">= 2.0.0 and < 3.0.0"
 
 [dev-dependencies]
-gleeunit = "~> 1.2.0"
+gleeunit = ">= 1.0.0 and < 2.0.0"

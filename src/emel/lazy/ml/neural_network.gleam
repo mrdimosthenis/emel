@@ -101,7 +101,7 @@ pub fn classifier(
   let cdc: Codec =
     class_vals
     |> zlist.map(fn(c) { dict.from_list([#("class", c)]) })
-    |> zlist.to_iterator
+    |> zlist.to_yielder
     |> codec.new([#("class", True)], _)
   let expected_outputs =
     class_vals
