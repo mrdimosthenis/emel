@@ -8,7 +8,7 @@ Turn data into functions! A simple and functional **machine learning** library, 
 
 ```erlang
 {deps, [
-    {emel, "2.0.0-RC1"}
+    {emel, "2.0.0"}
 ]}.
 ```
 
@@ -17,7 +17,7 @@ Turn data into functions! A simple and functional **machine learning** library, 
 ```elixir
 defp deps do
   [
-    {:emel, "~> 2.0.0-RC1"}
+    {:emel, "~> 2.0.0"}
   ]
 end
 ```
